@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Government link clicks</title>
+<meta name="claude:search" content="An interactive map of one hour of clicks on US government short links in March 2012. Click a site, timezone or minute to filter everything, and switch automated clicks on or off to see how one program distorts the result. Dark blue map with magenta dots over white panels; a click map or web traffic dashboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#070f26);--ink:light-dark(#0b1531,#eef1fb);--soft:light-dark(#55607c,#a5b0cf);--line:light-dark(#dfe3ee,#23305a);--bar:light-dark(#0b1f4b,#8fa8ef);--hit:light-dark(#eef1f9,#132048);--mag:#e0115f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.4vw,46px) max(5vw,16px)}.in{max-width:1200px;margin:auto}
+header{background:#0b1f4b;color:#fff;padding-bottom:20px!important}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}h1{font-size:clamp(32px,4.8vw,50px);font-weight:800;margin-bottom:10px}h2{font-size:21px;font-weight:700}
+p{margin:0 0 14px;max-width:66ch}.sub{color:var(--soft);font-size:15px;margin:2px 0 12px}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid #ff6ea6;outline-offset:1px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-top:16px}.seg{display:flex;border:1px solid #6d7fb3;border-radius:6px;overflow:hidden}.seg button{height:44px;padding:0 16px;border:0;background:none;font-weight:500}.seg button[aria-pressed=true]{background:#fff;color:#0b1f4b}
+label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}input{width:20px;height:20px;accent-color:#e0115f}
+#chips{display:flex;flex-wrap:wrap;gap:8px}#chips button{border:0;border-radius:6px;background:var(--mag);color:#fff;min-height:44px;padding:6px 14px;font-weight:500}
+#map{display:block;width:100%;margin-top:12px;touch-action:pan-y}
+.stat{display:flex;flex-wrap:wrap;gap:6px 44px;margin-top:10px}.stat b{font:800 34px/1.1 "Red Hat Display",sans-serif;display:block}.stat span{color:#c3cdec;font-size:15px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:clamp(24px,3.4vw,48px)}
+.list button{display:block;width:100%;border:0;background:none;text-align:left;padding:5px 6px;border-radius:4px}.list button:hover,.list [aria-pressed=true]{background:var(--hit)}.list [aria-pressed=true]{font-weight:700}
+.list span{display:flex;justify-content:space-between;gap:10px;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.list b{font-weight:500;font-variant-numeric:tabular-nums}.list i{display:block;height:9px;margin-top:3px;border-radius:0 4px 4px 0;background:var(--bar);min-width:1px}.list [aria-pressed=true] i{background:var(--mag)}
+.sp{display:flex;gap:2px;margin-top:3px}.sp i{margin:0;border-radius:0}.sp i+i{background:light-dark(#f47230,#e76624)}.sp i:last-child{border-radius:0 4px 4px 0}
+.k{display:inline-block;width:11px;height:11px;margin:0 6px 0 0;border-radius:2px}
+.time{border-top:1px solid var(--line)}#tl{display:flex;align-items:end;gap:2px;height:130px;border-bottom:1px solid var(--soft)}#tl button{flex:1;height:100%;border:0;padding:0;background:none;display:flex;align-items:end}#tl i{width:100%;background:var(--bar);border-radius:3px 3px 0 0}#tl button:hover i{opacity:.7}#tl [aria-pressed=true] i{background:var(--mag)}
+.tx{display:flex;justify-content:space-between;color:var(--soft);font-size:14px;margin-top:4px}
+.note{background:light-dark(#fdeaf1,#38112a);padding:14px 18px;border-radius:6px;margin:0 0 26px;max-width:none}
+#tip{position:fixed;pointer-events:none;background:#fff;color:#0b1531;padding:7px 11px;border-radius:5px;font-size:14px;line-height:1.35;box-shadow:0 6px 20px #0007;z-index:5;max-width:260px}
+footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line)}footer p{margin:0;max-width:95ch}
+@media(max-width:860px){.three{grid-template-columns:minmax(0,1fr)}#tl{gap:1px}}
+</style></head><body>
+<header class="band"><div class="in"><h1>An hour of government link clicks</h1><p>Every dot is where someone opened a 1.usa.gov short link on Friday 16 March 2012, between 18:40 and 19:40 UTC. Click anything below the map to filter it.</p>
+<div class="stat"><div><b id="s1"></b><span>clicks</span></div><div><b id="s2"></b><span>from Windows</span></div><div><b id="s3"></b><span>busiest site</span></div></div>
+<div class="bar"><div class="seg" role="group" aria-label="Map area"><button id="us" aria-pressed="true">United States</button><button id="world" aria-pressed="false">World</button></div><label for="bots"><input id="bots" type="checkbox" checked>Include 166 automated clicks</label><div id="chips"></div></div>
+<svg id="map" role="img" aria-label="Map of clicks"></svg><p id="mapnote" style="font-size:14px;color:#c3cdec;margin:6px 0 0"></p></div></header>
+<main class="band"><div class="in"><p class="note" id="note" aria-live="polite"></p><div class="three">
+<section><h2>Sites</h2><p class="sub">Clicks to each government site</p><div class="list" id="sites"></div></section>
+<section><h2>Timezones</h2><p class="sub">Clicks from each timezone</p><div class="list" id="zones"></div></section>
+<section><h2>Windows or not</h2><p class="sub"><span class="k" style="background:var(--bar)"></span>Windows&ensp;<span class="k" style="background:light-dark(#f47230,#e76624)"></span>Not Windows</p><div class="list" id="os"></div></section></div></div></main>
+<section class="band time"><div class="in"><h2>Minute by minute</h2><p class="sub">Clicks in each minute. Click one to see only that minute.</p><div id="tl"></div><div class="tx"><span>18:40</span><span>19:00</span><span>19:20</span><span>19:40 UTC</span></div></div></section>
+<footer class="band"><div class="in"><p>Dots are rounded to about 10 km, and clicks without a location are counted but not mapped. "Automated" covers three programs that name themselves in the log, so bots that pose as browsers still count as people. Map outlines: Natural Earth and US Census Bureau.</p></div></footer>
+<div id="tip" hidden></div>
+<script src="data.js"></script><script src="land.js"></script>
+<script>{
+const $=i=>document.getElementById(i),{clicks:C,zones:Z,sites:S}=DATA,el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},n0=x=>x.toLocaleString('en-US');
+// a click: 0 minute, 1 timezone, 2 site, 3 Windows, 4 automated, 5 latitude, 6 longitude
+const sel={0:null,1:null,2:null};let view='us',bots=true;
+const zn=z=>z==='Unknown'?z:z.split('/').pop().replace(/_/g,' '),sn=s=>s.replace(/^www\./,''),clock=m=>{const t=18*60+40+m;return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+// Rows that pass every filter except the one for column `skip`, so a list still shows its other choices.
+const rows=skip=>C.filter(c=>(bots||!c[4])&&[0,1,2].every(k=>k===skip||sel[k]==null||c[k]===sel[k]));
+const count=(R,k)=>{const m=new Map;for(const c of R)m.set(c[k],(m.get(c[k])||0)+1);return[...m].sort((a,b)=>b[1]-a[1])};
+const toggle=(k,v)=>{sel[k]=sel[k]===v?null:v;draw()};
+const tip=$('tip'),show=(e,t)=>{tip.textContent=t;tip.hidden=false;const r=tip.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-r.width-8,e.clientX+14))+'px';tip.style.top=(e.clientY-r.height-12<4?e.clientY+18:e.clientY-r.height-12)+'px'},hide=()=>tip.hidden=true;
+function list(id,k,name){let L=count(rows(k),k);const max=L[0]?.[1]||1,top=L.slice(0,10);if(sel[k]!=null&&!top.some(x=>x[0]===sel[k]))top.push(L.find(x=>x[0]===sel[k])||[sel[k],0]);
+ $(id).replaceChildren(...top.map(([v,n])=>{const b=el('button'),s=el('span','',name(v)),i=el('i');s.append(el('b','',n0(n)));i.style.width=n/max*100+'%';b.append(s,i);b.setAttribute('aria-pressed',sel[k]===v);b.onclick=()=>toggle(k,v);return b}))}
+function map(R){const s=$('map'),W=s.clientWidth,U=view==='us',B=U?[-125,-66.5,24.2,49.6]:[-168,180,-55,74],cos=Math.cos((U?38:30)*Math.PI/180),k=W/((B[1]-B[0])*cos),H=Math.round((B[3]-B[2])*k),X=l=>(l-B[0])*cos*k,Y=l=>(B[3]-l)*k;
+ s.setAttribute('height',H);const path=r=>'M'+r.map(p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('L')+'Z';
+ const pts=new Map;let none=0,off=0;for(const c of R){if(c[5]==null){none++;continue}if(c[6]<B[0]||c[6]>B[1]||c[5]<B[2]||c[5]>B[3]){off++;continue}const q=c[5]+','+c[6];let p=pts.get(q);if(!p)pts.set(q,p={y:c[5],x:c[6],n:0,s:new Map});p.n++;p.s.set(c[2],(p.s.get(c[2])||0)+1)}
+ const P=[...pts.values()].sort((a,b)=>b.n-a.n);
+ s.innerHTML=`<path d="${(U?STATES:LAND).map(path).join('')}" fill="#1c3570" stroke="#0b1f4b" stroke-width="${U?1.2:.6}"/>`+P.map((p,i)=>`<circle data-i="${i}" cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${(Math.sqrt(p.n)*(W<600?1.6:2.4)+(W<600?.6:1)).toFixed(1)}" fill="#ff4d8d" fill-opacity=".72"/>`).join('');
+ // nearest dot within 24px, so small dots are easy to hit
+ s.onpointermove=e=>{const b=s.getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top;let best=null,d=576;for(const p of P){const q=(X(p.x)-mx)**2+(Y(p.y)-my)**2;if(q<d){d=q;best=p}}if(!best)return hide();const t=[...best.s].sort((a,b)=>b[1]-a[1])[0];show(e,`${n0(best.n)} ${best.n===1?'click':'clicks'} near ${Math.abs(best.y)}°${best.y<0?'S':'N'}, ${Math.abs(best.x)}°${best.x<0?'W':'E'}. ${best.n===1?'To':'Most to'} ${sn(S[t[0]])}`)};s.onpointerleave=hide;
+ $('mapnote').textContent=[none&&n0(none)+' clicks have no location',off&&n0(off)+' are outside this map'].filter(Boolean).join('; ')+(none||off?'.':'')}
+function draw(){const R=rows(),win=R.filter(c=>c[3]).length;$('s1').textContent=n0(R.length);$('s2').textContent=R.length?Math.round(win/R.length*100)+'%':'–';const t=count(R,2)[0];$('s3').textContent=t?sn(S[t[0]]):'–';
+ list('sites',2,i=>sn(S[i]));list('zones',1,i=>zn(Z[i]));
+ const O=rows(1),top=count(O,1).slice(0,10);
+ $('os').replaceChildren(...top.map(([z,n])=>{const w=O.filter(c=>c[1]===z&&c[3]).length,p=w/n*100,b=el('button'),s=el('span','',zn(Z[z])),d=el('div','sp');s.append(el('b','',Math.round(p)+'%'));for(const v of[p,100-p])if(v){const i=el('i');i.style.width=v+'%';d.append(i)}b.append(s,d);b.setAttribute('aria-pressed',sel[1]===z);b.onclick=()=>toggle(1,z);const l=`${w} from Windows, ${n-w} not`;b.onpointermove=e=>show(e,l);b.onpointerleave=hide;return b}));
+ const M=Array(61).fill(0);rows(0).forEach(c=>M[c[0]]++);const mx=Math.max(...M,1);
+ $('tl').replaceChildren(...M.map((n,m)=>{const b=el('button'),i=el('i'),l=`${clock(m)}: ${n} ${n===1?'click':'clicks'}`;i.style.height=n/mx*100+'%';b.append(i);b.setAttribute('aria-label',l);b.setAttribute('aria-pressed',sel[0]===m);b.onpointermove=e=>show(e,l);b.onpointerleave=hide;b.onclick=()=>toggle(0,m);return b}));
+ $('chips').replaceChildren(...[[2,i=>sn(S[i])],[1,i=>zn(Z[i])],[0,clock]].filter(x=>sel[x[0]]!=null).map(([k,f])=>{const b=el('button','',f(sel[k])+' ×');b.setAttribute('aria-label','Remove filter '+f(sel[k]));b.onclick=()=>toggle(k,sel[k]);return b}));
+ $('note').textContent=bots?'Denver looks like it avoids Windows, at 31%. But 121 of its 191 clicks came from one program. Turn off automated clicks above the map to see Denver jump to 84%.':'Without the automated clicks, Denver is 84% Windows, one of the highest shares here. One program had made it look like the lowest.';
+ hide();map(R)}
+$('bots').onchange=e=>{bots=e.target.checked;draw()};for(const v of['us','world'])$(v).onclick=()=>{view=v;$('us').setAttribute('aria-pressed',v==='us');$('world').setAttribute('aria-pressed',v==='world');map(rows())};
+draw();let w0=$('map').clientWidth;const ro=new ResizeObserver(()=>{const w=$('map').clientWidth;if(w!==w0){w0=w;map(rows())}});ro.observe($('map'))}
+</script></body></html>
